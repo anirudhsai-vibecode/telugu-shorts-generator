@@ -1,0 +1,70 @@
+name: Daily Telugu Short Generator
+
+on:
+  schedule:
+    # 05:30 UTC = 11:00 AM IST every day
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+    # Lets you click "Run workflow" manually anytime from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  generate-short:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js (for Ramabhadra font & JS syntax check)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies & Playwright Chromium
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install chromium
+          python -m playwright install-deps chromium
+
+      - name: Run full pipeline (1 topic -> script -> Achird TTS -> HTML -> MP4)
+        env:
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GEMINI_MODEL: gemini-2.5-flash
+          GEMINI_TTS_MODEL: gemini-2.5-flash-preview-tts
+          GEMINI_TTS_VOICE: Achird
+          GEMINI_TTS_SCENE: "A quiet, professional remote workspace."
+          GEMINI_TTS_CONTEXT: "Steady, efficient, and unhurried. Tone is empathetic, crisp, and reassuring."
+          AUTO_RUN: "true"
+          EXPORT_MP4: "true"
+          MP4_FPS: "24"
+        run: python pipeline.py
+
+      - name: Upload MP4 (and HTML) as downloadable Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: telugu-short-${{ github.run_number }}
+          path: |
+            output/short.mp4
+            output/short.html
+            output/topic.txt
+            input/script.txt
+          retention-days: 30
+
+      - name: Save updated history back to repo (prevents duplicate topics)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history/
+          git diff --staged --quiet || git commit -m "chore: update generated topics/scripts history [skip ci]"
+          git push
