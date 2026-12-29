@@ -317,9 +317,14 @@ def build_final_html(script_file: Path, audio_file: Path, out_html: Path, max_at
     gen_tpl.parent.mkdir(parents=True, exist_ok=True)
     gen_tpl.write_text(gen_html, encoding="utf-8")
 
-    sys.path.insert(0, str(Path("scripts").resolve()))
-    import build as builder
+import importlib.util
 
+    build_script = Path("scripts/build.py").resolve()
+    spec = importlib.util.spec_from_file_location("shorts_build", build_script)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load build script from {build_script}")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
     builder.build(str(gen_tpl), str(audio_file), str(out_html))
     print(f"[DONE] Built final HTML: {out_html}")
     return True
