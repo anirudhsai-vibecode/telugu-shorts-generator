@@ -1,0 +1,12 @@
+{
+  "topic": "సముద్రంలో దొరికిన మిస్టరీ 'డూమ్స్‌డే క్లాక్'",
+  "hook": "అసలు ఈ గడియారం ముల్లు ముందుకు వెళ్లకుండా ఎందుకు ఆగిపోయింది? దీని వెనుక ఉన్న నిజం తెలిస్తే మీరు షాక్ అవుతారు!",
+  "script_path": "input/script.txt",
+  "audio_path": "input/voiceover.wav",
+  "html_path": "output/short.html",
+  "mp4_path": "output/short.mp4",
+  "script_ok": true,
+  "audio_ok": true,
+  "output_ok": true,
+  "updated_at": "2026-12-29T21:41:07"
+}
